@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>tabbo ai</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#111; color:white; padding:20px; }
+    .box { max-width:600px; margin:auto; padding:20px; background:#222; border-radius:12px; }
+    input, textarea {
+      width: 100%; padding: 10px; margin-top: 10px;
+      background:#000; color:white; border:1px solid #555;
+    }
+    button {
+      width: 100%; padding:10px; background:#0d6efd;
+      border: none; border-radius:8px; margin-top:10px; color:white; font-size:18px;
+    }
+    #resp { margin-top:20px; padding:10px; background:#333; border-radius:10px; }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h1>tabbo ai</h1>
+  <p>Write anything and get AI response (OpenAI / Groq API supported).</p>
+
+  <input id="api" placeholder="Enter YOUR API KEY">
+  <textarea id="msg" rows="4" placeholder="Ask something..."></textarea>
+  <button onclick="ask()">Ask AI</button>
+
+  <div id="resp"></div>
+</div>
+
+<script>
+async function ask() {
+  let key = document.getElementById("api").value;
+  let q = document.getElementById("msg").value;
+  let box = document.getElementById("resp");
+  box.innerHTML = "⏳ Thinking...";
+
+  let r = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+    body: JSON.stringify({
+      model: "gpt-4o-mini",
+      messages: [{ role: "user", content: q }]
+    })
+  });
+
+  let data = await r.json();
+  box.innerHTML = data.choices[0].message.content;
+}
+</script>
+
+</body>
+</html>
